@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rumah Kata — Bangun Bukumu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script type="module">
+  // ====== KONFIGURASI FIREBASE — GANTI DENGAN MILIK KAMU SENDIRI ======
+  // Ambil dari Firebase Console > Project Settings > General > Your apps
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc }
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "GANTI_API_KEY",
+    authDomain: "GANTI.firebaseapp.com",
+    projectId: "GANTI_PROJECT_ID",
+    storageBucket: "GANTI.appspot.com",
+    messagingSenderId: "GANTI",
+    appId: "GANTI"
+  };
+
+  let app, auth, db;
+  try{
+    app = initializeApp(firebaseConfig);
+    auth = getAuth(app);
+    db = getFirestore(app);
+  }catch(e){
+    console.warn("Firebase belum dikonfigurasi:", e);
+  }
+
+  window.firebaseDb = db;
+  window.firebaseDoc = doc;
+  window.firebaseGetDoc = getDoc;
+  window.firebaseSetDoc = setDoc;
+  window.firebaseSignIn = () => signInWithPopup(auth, new GoogleAuthProvider());
+  window.firebaseSignOut = () => signOut(auth);
+
+  if(auth){
+    onAuthStateChanged(auth, (user) => {
+      window.dispatchEvent(new CustomEvent('firebase-auth-changed', { detail: user }));
+    });
+  }
+</script>
+<style>
+  :root{
+    --bg-start: #EEF2FF;
+    --bg-end: #FDF0F6;
+    --primary: #5B7FFF;
+    --primary-dark: #3D5AE0;
+    --secondary: #FF7EB3;
+    --secondary-dark: #F45D96;
+    --surface: #FFFFFF;
+    --surface-alt: #F5F7FF;
+    --ink: #2B2F45;
+    --muted: #8A8FA3;
+    --border: #E6E9F7;
+    --gold: #F5A94B;
+    --success: #46C08D;
+    --danger: #FF6B6B;
+    --card-shadow: 0 10px 30px rgba(91,127,255,0.10);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Inter', sans-serif;
+    background: linear-gradient(150deg, var(--bg-start) 0%, var(--bg-end) 100%);
+    background-attachment: fixed;
+    color: var(--ink);
+    min-height:100vh;
+    padding-bottom: 60px;
+  }
+  h1,h2,h3,.display{
+    font-family:'Poppins', sans-serif;
+    letter-spacing: -0.01em;
+  }
+  .mono{ font-family:'Inter', sans-serif; font-variant-numeric: tabular-nums; }
+
+  header{
+    padding: 32px 20px 20px;
+    text-align:center;
+  }
+  header h1{
+    font-size: clamp(28px, 5vw, 42px);
+    margin:0;
+    font-weight:700;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  header .sub{
+    color: var(--muted);
+    font-family:'Inter', sans-serif;
+    font-size:13px;
+    margin-top:6px;
+    letter-spacing:0.1em;
+  }
+
+  .wrap{ max-width: 1000px; margin:0 auto; padding: 0 16px; }
+
+  nav.tabs{
+    display:flex;
+    gap:8px;
+    justify-content:center;
+    margin: 22px 0;
+    flex-wrap:wrap;
+  }
+  nav.tabs button{
+    font-family:'Poppins', sans-serif;
+    font-size:13px;
+    font-weight:600;
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 10px 20px;
+    cursor:pointer;
+    border-radius:999px;
+    transition: all 0.15s;
+  }
+  nav.tabs button.active{
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(91,127,255,0.35);
+  }
+  nav.tabs button:hover:not(.active){
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .card{
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 20px;
+    padding: 22px;
+    margin-bottom: 18px;
+    box-shadow: var(--card-shadow);
+    border: 1px solid var(--border);
+  }
+  .card h2{
+    font-size:18px;
+    margin:0 0 14px;
+    color: var(--ink);
+    font-weight:700;
+    padding-bottom:10px;
+    border-bottom: 2px solid var(--surface-alt);
+  }
+
+  .stat-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    justify-content:center;
+    margin: 18px 0 8px;
+  }
+  .stat-pill{
+    background: var(--surface);
+    color: var(--ink);
+    font-family:'Inter', sans-serif;
+    font-weight:600;
+    font-size:14px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    box-shadow: 0 4px 12px rgba(91,127,255,0.10);
+    border: 1px solid var(--border);
+  }
+  .stat-pill .label{ color: var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:0.06em; font-weight:500;}
+
+  textarea{
+    width:100%;
+    min-height:220px;
+    font-family:'Inter', sans-serif;
+    font-size:16px;
+    line-height:1.6;
+    padding:16px;
+    border: 1.5px solid var(--border);
+    border-radius:14px;
+    background: var(--surface-alt);
+    color: var(--ink);
+    resize:vertical;
+  }
+  textarea:focus, input[type=text]:focus, select:focus{
+    outline: none;
+    border-color: var(--primary);
+  }
+  input[type=text], select{
+    font-family:'Inter', sans-serif;
+    font-size:15px;
+    padding:10px 14px;
+    border:1.5px solid var(--border);
+    border-radius:12px;
+    background: var(--surface-alt);
+    color: var(--ink);
+  }
+  button.action{
+    font-family:'Poppins', sans-serif;
+    font-weight:600;
+    font-size:14px;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    color: #fff;
+    border:none;
+    padding: 12px 22px;
+    border-radius:999px;
+    cursor:pointer;
+    transition: transform 0.1s, box-shadow 0.15s;
+    box-shadow: 0 6px 16px rgba(91,127,255,0.25);
+  }
+  button.action:hover{ transform: translateY(-1px); box-shadow: 0 8px 20px rgba(91,127,255,0.35); }
+  button.action:active{ transform: translateY(1px); }
+  button.action.danger{ background: linear-gradient(90deg, var(--danger), var(--secondary-dark)); box-shadow: 0 6px 16px rgba(255,107,107,0.25); }
+  button.action:disabled{ background:#D9DCE8; color:#fff; cursor:not-allowed; box-shadow:none; transform:none; }
+
+  .word-count{
+    font-family:'Inter', sans-serif;
+    font-size:13px;
+    color: var(--muted);
+    margin: 8px 0 14px;
+  }
+  .progress-bar-bg{
+    background: var(--surface-alt);
+    border-radius:20px;
+    height:10px;
+    overflow:hidden;
+    margin: 6px 0 4px;
+  }
+  .progress-bar-fill{
+    height:100%;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    transition: width 0.3s;
+  }
+
+  .chapter-list{ list-style:none; padding:0; margin:0; }
+  .chapter-list li{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:10px 0;
+    border-bottom:1px solid var(--surface-alt);
+  }
+  .chapter-list li:last-child{ border-bottom:none; }
+  .chapter-list .ch-title{ flex:1; }
+  .chapter-list .ch-status{
+    font-family:'Inter', sans-serif;
+    font-size:11px;
+    font-weight:600;
+    text-transform:uppercase;
+    padding:4px 10px;
+    border-radius:999px;
+  }
+  .status-done{ background:#DFF6EA; color:#1F8A5C; }
+  .status-progress{ background:#FFE8F1; color:#D6478A; }
+  .status-idle{ background:#EEF0F7; color:#8A8FA3; }
+
+  .remove-btn{
+    background:none;border:none;color:var(--danger);cursor:pointer;font-size:16px;
+  }
+
+  /* House */
+  .house-stage{
+    background: linear-gradient(to bottom, #E4EBFF 0%, #E4EBFF 70%, #C9F0DD 70%, #C9F0DD 100%);
+    border-radius: 16px;
+    padding: 20px;
+    display:flex;
+    justify-content:center;
+    align-items:flex-end;
+    min-height: 320px;
+    position:relative;
+    overflow:hidden;
+    border: 1px solid var(--border);
+  }
+  .house-stage svg{ max-width:100%; height:auto; }
+  .crack-note{
+    position:absolute;
+    top:10px; left:10px;
+    background: var(--danger);
+    color:#fff;
+    font-family:'Inter', sans-serif;
+    font-weight:600;
+    font-size:11px;
+    padding:5px 12px;
+    border-radius:999px;
+  }
+
+  .shop-tier-title{
+    font-family:'Poppins', sans-serif;
+    font-size:14px;
+    font-weight:600;
+    color: var(--ink);
+    margin: 18px 0 8px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .shop-tier-title .locked-tag{
+    font-family:'Inter', sans-serif;
+    font-size:10px;
+    background: var(--muted);
+    color:#fff;
+    padding:2px 8px;
+    border-radius:999px;
+  }
+  .item-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap:10px;
+  }
+  .item-card{
+    background: var(--surface-alt);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:14px;
+    text-align:center;
+  }
+  .item-card .item-icon{ font-size:28px; margin-bottom:4px;}
+  .item-card .item-name{ font-family:'Poppins',sans-serif; font-size:13px; font-weight:600; color:var(--ink); }
+  .item-card .item-price{ font-family:'Inter', sans-serif; font-size:12px; color: var(--secondary-dark); font-weight:600; margin: 4px 0 8px;}
+  .item-card button{ width:100%; font-size:11px; padding:8px; }
+  .item-card.owned{ opacity:0.7; }
+  .item-card.damaged{ border-color: var(--danger); background:#FFF0F0; }
+
+  .empty-note{
+    color: var(--muted);
+    font-style:italic;
+    font-size:14px;
+  }
+
+  .feedback{
+    margin-top:14px;
+    padding:12px 16px;
+    border-radius:14px;
+    font-family:'Inter', sans-serif;
+    font-size:13px;
+  }
+  .feedback.good{ background:#DFF6EA; color:#1F8A5C; border:1px solid #B7E8CE; }
+  .feedback.bad{ background:#FFE3E3; color:#C23B3B; border:1px solid #FFC2C2; }
+
+  .setup-row{ display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap; }
+  .setup-row input{ flex:1; min-width:180px; }
+
+  footer{
+    text-align:center;
+    color: var(--muted);
+    font-family:'Inter', sans-serif;
+    font-size:11px;
+    margin-top: 30px;
+  }
+  .auth-btn{
+    font-family:'Poppins', sans-serif;
+    font-size:12px;
+    font-weight:600;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    color: #fff;
+    border:none;
+    padding: 9px 18px;
+    border-radius: 999px;
+    cursor:pointer;
+  }
+  .auth-info{
+    font-family:'Inter', sans-serif;
+    font-size:12px;
+    color: var(--muted);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    justify-content:center;
+  }
+  .auth-info button{
+    background:none;
+    border:1px solid var(--border);
+    color: var(--muted);
+    padding:5px 12px;
+    border-radius:999px;
+    font-family:'Inter', sans-serif;
+    font-size:11px;
+    cursor:pointer;
+  }
+
+  .entry-item{ border-bottom:1px solid var(--surface-alt); padding: 10px 0; }
+  .entry-item:last-child{ border-bottom:none; }
+  .entry-head{ display:flex; align-items:center; gap:10px; }
+  .entry-head .ch-title{ flex:1; }
+  .entry-toggle{
+    background:none; border:1px solid var(--border); color: var(--primary-dark);
+    font-family:'Inter', sans-serif; font-weight:600; font-size:11px;
+    padding:5px 12px; border-radius:999px; cursor:pointer;
+  }
+  .entry-detail{
+    margin-top:10px;
+    background: var(--surface-alt);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:14px 16px;
+    font-size:15px;
+    line-height:1.6;
+    white-space:pre-wrap;
+  }
+  .entry-detail textarea{ min-height:180px; }
+  .entry-actions{ margin-top:8px; display:flex; gap:8px; }
+
+  .book-chapter{ margin-bottom:34px; }
+  .book-chapter h2{
+    font-family:'Poppins', sans-serif;
+    font-size:22px;
+    font-weight:700;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    border-bottom: 2px solid var(--surface-alt);
+    padding-bottom:10px;
+    margin-bottom:14px;
+  }
+  .book-chapter .book-text{
+    font-size:17px;
+    line-height:1.8;
+    white-space:pre-wrap;
+    color: var(--ink);
+  }
+
+  .map-wrap{
+    display:flex;
+    justify-content:center;
+    overflow-x:auto;
+    padding: 10px 0 4px;
+  }
+  .map-legend{
+    display:flex;
+    gap:16px;
+    justify-content:center;
+    flex-wrap:wrap;
+    font-family:'Inter', sans-serif;
+    font-size:11px;
+    color: var(--muted);
+    margin-top:6px;
+  }
+  .map-legend span{ display:flex; align-items:center; gap:5px; }
+  .legend-dot{ width:10px; height:10px; border-radius:50%; display:inline-block; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Rumah Kata</h1>
+  <div class="sub">SATU BAB. SATU BATA. SATU RUMAH.</div>
+  <div id="authBox" style="margin-top:12px;"></div>
+</header>
+
+<div class="wrap">
+  <div class="stat-row" id="statRow"></div>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="setup">Setup Buku</button>
+    <button data-tab="menulis">Menulis</button>
+    <button data-tab="rumah">Rumah &amp; Toko</button>
+    <button data-tab="progres">Progres</button>
+    <button data-tab="buku">Buku Utuh</button>
+  </nav>
+
+  <div id="content"></div>
+</div>
+
+<footer>tulisanmu tersimpan otomatis di browser ini</footer>
+
+<script>
+/* ============ KONFIGURASI ITEM TOKO ============ */
+// stackable:true artinya item bisa dibeli berkali-kali, harga naik tiap pembelian (sampai maxQty)
+const SHOP_ITEMS = [
+  // Tier 1 — Struktur
+  { id:'fondasi', tier:1, name:'Fondasi', price:500, icon:'▬' },
+  { id:'tiang', tier:1, name:'Tiang Utama', price:800, icon:'▮▮' },
+  { id:'dinding', tier:1, name:'Dinding', price:1200, icon:'▦' },
+  { id:'atap', tier:1, name:'Atap', price:1500, icon:'▲' },
+  { id:'cerobong', tier:1, name:'Cerobong Asap', price:900, icon:'▮' },
+  { id:'tiang_tambahan', tier:1, name:'Tiang Penyangga', price:700, icon:'▮' },
+  { id:'dinding_lt2', tier:1, name:'Dinding Lantai 2', price:1800, icon:'▦' },
+
+  // Tier 2 — Fungsional
+  { id:'pintu', tier:2, name:'Pintu Depan', price:600, icon:'▯' },
+  { id:'jendela', tier:2, name:'Jendela Depan', price:500, icon:'▢' },
+  { id:'lantai', tier:2, name:'Lantai', price:700, icon:'▤' },
+  { id:'tangga', tier:2, name:'Tangga', price:900, icon:'⌐' },
+  { id:'pintu_belakang', tier:2, name:'Pintu Belakang', price:500, icon:'▯' },
+  { id:'jendela_lt2', tier:2, name:'Jendela Lantai 2', price:800, icon:'▢' },
+  { id:'balkon', tier:2, name:'Balkon', price:1100, icon:'▭' },
+  { id:'garasi', tier:2, name:'Garasi', price:1300, icon:'▥' },
+
+  // Tier 3 — Estetika (beberapa stackable / bisa beli berulang)
+  { id:'wallpaper', tier:3, name:'Wallpaper', price:400, icon:'❖' },
+  { id:'dekorasi', tier:3, name:'Dekorasi Dinding', price:500, icon:'✦' },
+  { id:'pagar', tier:3, name:'Pagar', price:700, icon:'╫' },
+  { id:'kolam_kecil', tier:3, name:'Kolam Kecil', price:1200, icon:'≈' },
+  { id:'gazebo', tier:3, name:'Gazebo', price:1600, icon:'⌘' },
+  { id:'taman', tier:3, name:'Pohon Taman', price:600, icon:'✿', stackable:true, maxQty:6, priceIncrement:120 },
+  { id:'perabotan', tier:3, name:'Perabotan', price:800, icon:'⌂', stackable:true, maxQty:5, priceIncrement:180 },
+  { id:'lampu_taman', tier:3, name:'Lampu Taman', price:300, icon:'✧', stackable:true, maxQty:8, priceIncrement:60 },
+
+  // Tier 4 — Renovasi Mewah (perlu tier 3 lunas dulu)
+  { id:'lantai2_penuh', tier:4, name:'Lantai 2 Penuh', price:3000, icon:'▦▦' },
+  { id:'kolam_renang', tier:4, name:'Kolam Renang', price:3500, icon:'≈≈' },
+  { id:'rooftop', tier:4, name:'Taman Atap', price:2800, icon:'✿▲' },
+  { id:'perpustakaan', tier:4, name:'Ruang Perpustakaan', price:3200, icon:'▤▤' },
+  { id:'studio_menulis', tier:4, name:'Studio Menulis Pribadi', price:4000, icon:'⌂✎' },
+];
+
+// Item khusus yang HANYA bisa dibeli pakai Ornamen Langka (bukan gold)
+const ORNAMENT_ITEMS = [
+  { id:'lampu_emas', name:'Lampu Emas', cost:2, icon:'✦' },
+  { id:'plakat_penulis', name:'Plakat Penulis', cost:3, icon:'▤' },
+  { id:'patung_muse', name:'Patung Muse', cost:5, icon:'♜' },
+  { id:'piala_konsistensi', name:'Piala Konsistensi', cost:8, icon:'🏆' },
+];
+
+const CHAPTER_MIN_WORDS = 1000;
+const DAILY_MIN_WORDS = 500;
+const REPAIR_DISCOUNT = 0.5; // biaya perbaikan = 50% harga saat ini
+
+// URL Web App dari Google Apps Script kamu sendiri (lihat panduan setup)
+const GOOGLE_DOCS_WEBHOOK_URL = "GANTI_DENGAN_URL_WEB_APP_APPS_SCRIPT";
+
+async function backupToGoogleDocs(payload){
+  if(!GOOGLE_DOCS_WEBHOOK_URL || GOOGLE_DOCS_WEBHOOK_URL.startsWith('GANTI')) return;
+  try{
+    await fetch(GOOGLE_DOCS_WEBHOOK_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify(payload)
+    });
+  }catch(e){ console.error('gagal backup ke google docs', e); }
+}
+
+/* ============ KOMPATIBILITAS PENYIMPANAN ============ */
+// Di dalam Claude, window.storage sudah tersedia otomatis.
+// Kalau file ini dijalankan di luar Claude (misal di-hosting sendiri via GitHub Pages),
+// window.storage tidak ada — jadi kita buatkan versi penggantinya pakai localStorage
+// supaya fitur simpan-otomatis tetap jalan.
+if(!window.storage){
+  window.storage = {
+    get: async (key) => {
+      const v = localStorage.getItem(key);
+      if(v === null) return null;
+      return { key, value: v };
+    },
+    set: async (key, value) => {
+      localStorage.setItem(key, value);
+      return { key, value };
+    },
+    delete: async (key) => {
+      localStorage.removeItem(key);
+      return { key, deleted: true };
+    },
+    list: async (prefix) => {
+      const keys = Object.keys(localStorage).filter(k => !prefix || k.startsWith(prefix));
+      return { keys };
+    }
+  };
+}
+
+/* ============ STATE ============ */
+let state = {
+  chapters: [],           // {id, title}
+  chapterData: {},        // id -> {entries:[{date,words}], wordsSoFar, status, bonusEarned}
+  currentChapterId: null,
+  gold: 0,
+  ornaments: 0,
+  purchased: {},          // itemId -> {owned:bool, damaged:bool}
+  dailyWordLog: {},       // 'YYYY-MM-DD' -> total kata hari itu (akumulasi semua simpan & bab)
+  firstActivityDate: null,
+  lastBolongCheckDate: null,
+  missedStreak: 0,
+  activeTab: 'setup',
+  draftText: {}           // chapterId -> teks draft belum disimpan
+};
+
+let loaded = false;
+let firebaseUser = null;
+let useCloud = false;
+
+async function loadLocal(){
+  try{
+    const res = await window.storage.get('rumah-kata-state');
+    if(res && res.value){
+      const parsed = JSON.parse(res.value);
+      state = Object.assign(state, parsed);
+    }
+  }catch(e){ /* belum ada data */ }
+}
+
+async function loadState(){
+  try{
+    if(useCloud && firebaseUser && window.firebaseDb){
+      const ref = window.firebaseDoc(window.firebaseDb, 'rumahKataUsers', firebaseUser.uid);
+      const snap = await window.firebaseGetDoc(ref);
+      if(snap.exists() && snap.data().json){
+        const parsed = JSON.parse(snap.data().json);
+        state = Object.assign(state, parsed);
+      } else {
+        // belum ada data di cloud untuk akun ini — pakai data lokal yang ada sebagai awal
+        await loadLocal();
+        await saveState();
+      }
+    } else {
+      await loadLocal();
+    }
+  }catch(e){ console.error('gagal memuat data', e); }
+  loaded = true;
+  checkMissedDays();
+  render();
+  renderAuthBox();
+}
+
+async function saveState(){
+  try{
+    if(useCloud && firebaseUser && window.firebaseDb){
+      const ref = window.firebaseDoc(window.firebaseDb, 'rumahKataUsers', firebaseUser.uid);
+      await window.firebaseSetDoc(ref, { json: JSON.stringify(state) });
+    } else {
+      await window.storage.set('rumah-kata-state', JSON.stringify(state));
+    }
+  }catch(e){ console.error('gagal menyimpan', e); }
+}
+
+window.addEventListener('firebase-auth-changed', async (e) => {
+  firebaseUser = e.detail;
+  useCloud = !!firebaseUser;
+  if(loaded){ await loadState(); } // muat ulang dari sumber yang sesuai
+  renderAuthBox();
+});
+
+function renderAuthBox(){
+  const box = document.getElementById('authBox');
+  if(!box) return;
+  if(firebaseUser){
+    box.innerHTML = `<div class="auth-info">
+      ☁ Tersimpan di akun: <strong>${firebaseUser.displayName || firebaseUser.email}</strong>
+      <button onclick="window.firebaseSignOut && window.firebaseSignOut()">Keluar</button>
+    </div>`;
+  } else {
+    box.innerHTML = `<button class="auth-btn" onclick="window.firebaseSignIn && window.firebaseSignIn().catch(err=>alert('Login gagal: '+err.message))">Masuk dengan Google (sinkron antar device)</button>`;
+  }
+}
+
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function addDays(dateStr, n){
+  const d = new Date(dateStr+'T00:00:00');
+  d.setDate(d.getDate()+n);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+/* Cek hari-hari sebelumnya yang totalnya belum sampai 500 kata -> bolong */
+function checkMissedDays(){
+  const today = todayStr();
+  if(!state.firstActivityDate) return; // belum pernah menulis sama sekali
+  let cursor = state.lastBolongCheckDate ? addDays(state.lastBolongCheckDate, 1) : state.firstActivityDate;
+  let changed = false;
+  let safety = 0;
+  while(cursor < today && safety < 400){
+    const total = (state.dailyWordLog && state.dailyWordLog[cursor]) || 0;
+    if(total < DAILY_MIN_WORDS){
+      registerBolong();
+    } else {
+      state.missedStreak = 0;
+    }
+    changed = true;
+    cursor = addDays(cursor, 1);
+    safety++;
+  }
+  state.lastBolongCheckDate = addDays(today, -1);
+  if(changed) saveState();
+}
+
+function registerBolong(){
+  state.missedStreak += 1;
+  if(state.missedStreak >= 3){
+    applyDamage(2); // kerusakan besar
+  } else {
+    applyDamage(1); // kerusakan kecil
+  }
+}
+
+function applyDamage(count){
+  const owned = Object.keys(state.purchased).filter(id => state.purchased[id].owned && !state.purchased[id].damaged);
+  for(let i=0;i<count;i++){
+    if(owned.length === 0) break;
+    const idx = Math.floor(Math.random()*owned.length);
+    const itemId = owned.splice(idx,1)[0];
+    state.purchased[itemId].damaged = true;
+  }
+}
+
+function currentPrice(item){
+  const p = state.purchased[item.id];
+  const qty = p ? (p.qty || 0) : 0;
+  if(item.stackable){
+    return item.price + qty * item.priceIncrement;
+  }
+  return item.price;
+}
+
+/* ============ LOGIKA BAB ============ */
+function getChapterStatus(id){
+  const cd = state.chapterData[id];
+  if(!cd) return 'idle';
+  return cd.status || 'idle';
+}
+
+function startChapter(id){
+  state.currentChapterId = id;
+  if(!state.chapterData[id]){
+    state.chapterData[id] = { entries: [], wordsSoFar: 0, status: 'progress', bonusEarned:false };
+  } else if(!state.chapterData[id].status || state.chapterData[id].status === 'idle'){
+    state.chapterData[id].status = 'progress';
+  }
+  saveState(); render();
+}
+
+function countWords(text){
+  const trimmed = text.trim();
+  if(!trimmed) return 0;
+  return trimmed.split(/\s+/).length;
+}
+
+function submitEntry(chapterId, text){
+  const words = countWords(text);
+  if(words === 0){
+    return { ok:false, msg: 'Tulisan masih kosong, belum ada yang bisa disimpan.' };
+  }
+  const cd = state.chapterData[chapterId];
+  const chapterTitle = state.chapters.find(c=>c.id===chapterId)?.title || '';
+  const today = todayStr();
+
+  cd.entries.push({date: today, words, text});
+  cd.wordsSoFar += words;
+  state.gold += words;
+
+  if(!state.dailyWordLog) state.dailyWordLog = {};
+  state.dailyWordLog[today] = (state.dailyWordLog[today] || 0) + words;
+  if(!state.firstActivityDate) state.firstActivityDate = today;
+  if(state.dailyWordLog[today] >= DAILY_MIN_WORDS) state.missedStreak = 0;
+
+  const dayTotal = state.dailyWordLog[today];
+  const firstEntryDate = cd.entries[0].date;
+  let feedback;
+
+  if(cd.wordsSoFar >= CHAPTER_MIN_WORDS && cd.status !== 'done'){
+    cd.status = 'done';
+    const finishedSameDay = firstEntryDate === today;
+    if(finishedSameDay){
+      cd.bonusEarned = true;
+      state.ornaments += 1;
+      feedback = { ok:true, msg: `Bab selesai dalam 1 hari (${cd.wordsSoFar} kata)! +${words} gold, dan +1 Ornamen Langka!` };
+    } else {
+      feedback = { ok:true, msg: `Bab selesai! +${words} gold. (Dikerjakan lebih dari 1 hari, tanpa bonus ornamen.)` };
+    }
+    if(state.currentChapterId === chapterId) state.currentChapterId = null;
+  } else if(dayTotal >= DAILY_MIN_WORDS){
+    feedback = { ok:true, msg: `+${words} gold tersimpan. Total hari ini ${dayTotal} kata — target harian tercapai, tidak bolong.` };
+  } else {
+    feedback = { ok:true, msg: `+${words} gold tersimpan. Total hari ini ${dayTotal}/${DAILY_MIN_WORDS} kata. Simpan lagi hari ini untuk menggenapi target.` };
+  }
+
+  backupToGoogleDocs({ date: today, chapter: chapterTitle, words, text, catatan: feedback.msg });
+  delete state.draftText[chapterId];
+  saveState();
+  return feedback;
+}
+
+/* ============ TOKO ============ */
+function tierUnlocked(tier){
+  if(tier === 1) return true;
+  const prevTierItems = SHOP_ITEMS.filter(i => i.tier === tier-1);
+  return prevTierItems.every(i => state.purchased[i.id] && state.purchased[i.id].owned);
+}
+
+function buyItem(id){
+  const item = SHOP_ITEMS.find(i=>i.id===id);
+  if(!item) return;
+  if(!tierUnlocked(item.tier)) return;
+  const existing = state.purchased[id];
+  const qty = existing ? (existing.qty || 0) : 0;
+  if(item.stackable && qty >= item.maxQty) return;
+  if(!item.stackable && existing && existing.owned) return;
+  const price = currentPrice(item);
+  if(state.gold < price) return;
+  state.gold -= price;
+  state.purchased[id] = { owned:true, damaged: existing ? existing.damaged : false, qty: qty+1 };
+  saveState(); render();
+}
+
+function repairItem(id){
+  const item = SHOP_ITEMS.find(i=>i.id===id);
+  const cost = Math.round(currentPrice(item) * REPAIR_DISCOUNT);
+  if(state.gold < cost) return;
+  state.gold -= cost;
+  state.purchased[id].damaged = false;
+  saveState(); render();
+}
+
+function buyOrnamentItem(id){
+  const item = ORNAMENT_ITEMS.find(i=>i.id===id);
+  if(!item) return;
+  const existing = state.ornamentPurchases && state.ornamentPurchases[id];
+  if(existing) return;
+  if(state.ornaments < item.cost) return;
+  state.ornaments -= item.cost;
+  if(!state.ornamentPurchases) state.ornamentPurchases = {};
+  state.ornamentPurchases[id] = true;
+  saveState(); render();
+}
+
+/* ============ RENDER ============ */
+function render(){
+  if(!loaded) return;
+  renderStats();
+  renderTabs();
+  renderContent();
+}
+
+function renderStats(){
+  const el = document.getElementById('statRow');
+  const damagedCount = Object.values(state.purchased).filter(p=>p.owned && p.damaged).length;
+  el.innerHTML = `
+    <div class="stat-pill">🪙 <span>${state.gold}</span><span class="label">gold</span></div>
+    <div class="stat-pill">✦ <span>${state.ornaments}</span><span class="label">ornamen</span></div>
+    <div class="stat-pill">🔥 <span>${state.missedStreak}</span><span class="label">hari bolong</span></div>
+    ${damagedCount>0 ? `<div class="stat-pill" style="background:var(--crack)">⚠ <span>${damagedCount}</span><span class="label">rusak</span></div>` : ''}
+  `;
+}
+
+function renderTabs(){
+  document.querySelectorAll('#tabs button').forEach(btn=>{
+    btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
+  });
+}
+
+function renderContent(){
+  const el = document.getElementById('content');
+  if(state.activeTab === 'setup') el.innerHTML = viewSetup();
+  else if(state.activeTab === 'menulis') el.innerHTML = viewMenulis();
+  else if(state.activeTab === 'rumah') el.innerHTML = viewRumah();
+  else if(state.activeTab === 'progres') el.innerHTML = viewProgres();
+  else if(state.activeTab === 'buku') el.innerHTML = viewBuku();
+  attachHandlers();
+}
+
+/* ---- Peta Perjalanan Bab ---- */
+let uiSelectedMapChapter = null;
+
+function truncateText(str, n){ return str.length > n ? str.slice(0, n-1) + '…' : str; }
+
+function renderPathMap(){
+  const chapters = state.chapters;
+  const n = chapters.length;
+  if(n === 0) return '<p class="empty-note">Tambahkan bab dulu untuk melihat peta perjalanan.</p>';
+
+  const stepY = 78;
+  const topPadding = 80;
+  const bottomPadding = 40;
+  const height = topPadding + bottomPadding + (n-1)*stepY;
+  const width = 320;
+  const centerX = width/2;
+  const amplitude = 70;
+
+  const points = [];
+  for(let i=0;i<n;i++){
+    const y = height - bottomPadding - i*stepY;
+    const x = centerX + amplitude * Math.sin(i * 1.1);
+    points.push({x,y});
+  }
+  const houseX = centerX;
+  const houseY = topPadding - 20;
+
+  let pathD = `M ${points[0].x} ${points[0].y}`;
+  for(let i=1;i<points.length;i++){ pathD += ` L ${points[i].x} ${points[i].y}`; }
+  pathD += ` L ${houseX} ${houseY+30}`;
+
+  const nodesSvg = points.map((p,i)=>{
+    const ch = chapters[i];
+    const status = getChapterStatus(ch.id);
+    const fill = status==='done' ? '#F5A94B' : status==='progress' ? '#FF7EB3' : '#FFFFFF';
+    const stroke = status==='idle' ? '#5B7FFF' : '#3D5AE0';
+    const icon = status==='done' ? '✓' : status==='progress' ? '✎' : (i+1);
+    const textColor = status==='idle' ? '#5B7FFF' : '#fff';
+    return `<g data-map-node="${ch.id}" style="cursor:pointer;">
+      <circle cx="${p.x}" cy="${p.y}" r="18" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+      <text x="${p.x}" y="${p.y+5}" text-anchor="middle" font-family="Poppins" font-size="14" font-weight="700" fill="${textColor}">${icon}</text>
+      <text x="${p.x}" y="${p.y+34}" text-anchor="middle" font-family="Inter" font-size="9" fill="#8A8FA3">${truncateText(ch.title,14)}</text>
+    </g>`;
+  }).join('');
+
+  const houseSvgMini = `<g>
+    <polygon points="${houseX-22},${houseY+30} ${houseX},${houseY} ${houseX+22},${houseY+30}" fill="#FF7EB3"/>
+    <rect x="${houseX-16}" y="${houseY+30}" width="32" height="26" fill="#EAF0FF"/>
+    <rect x="${houseX-5}" y="${houseY+40}" width="10" height="16" fill="#3D5AE0"/>
+  </g>`;
+
+  return `<div class="map-wrap">
+    <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+      <path d="${pathD}" fill="none" stroke="#8A8FA3" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>
+      ${houseSvgMini}
+      ${nodesSvg}
+    </svg>
+  </div>
+  <div class="map-legend">
+    <span><span class="legend-dot" style="background:#FFFFFF;border:1px solid #5B7FFF;"></span>Belum ditulis — pencet untuk mulai</span>
+    <span><span class="legend-dot" style="background:#FF7EB3;"></span>Sedang dikerjakan</span>
+    <span><span class="legend-dot" style="background:#F5A94B;"></span>Selesai — pencet untuk baca</span>
+  </div>`;
+}
+
+function handleMapNodeClick(id){
+  const status = getChapterStatus(id);
+  if(status === 'done'){
+    uiSelectedMapChapter = (uiSelectedMapChapter === id) ? null : id;
+    render();
+  } else {
+    startChapter(id);
+    state.activeTab = 'menulis';
+    uiSelectedMapChapter = null;
+    render();
+  }
+}
+
+function renderMapPreview(){
+  if(!uiSelectedMapChapter) return '';
+  const ch = state.chapters.find(c=>c.id===uiSelectedMapChapter);
+  if(!ch) return '';
+  const cd = state.chapterData[ch.id];
+  const fullText = cd.entries.map(e=>e.text.trim()).filter(Boolean).join('\n\n');
+  return `<div class="card">
+    <h2>${ch.title}</h2>
+    <div class="entry-detail">${escapeHtml(fullText)}</div>
+    <div class="entry-actions">
+      <button class="action" data-goto-buku="1">Buka di Buku Utuh</button>
+    </div>
+  </div>`;
+}
+
+/* ---- Setup Tab ---- */
+function viewSetup(){
+  const rows = state.chapters.map((ch,idx)=>{
+    const status = getChapterStatus(ch.id);
+    const statusLabel = status==='done' ? 'Selesai' : status==='progress' ? 'Dikerjakan' : 'Belum';
+    const statusClass = status==='done' ? 'status-done' : status==='progress' ? 'status-progress' : 'status-idle';
+    return `<li>
+      <span class="ch-title">${idx+1}. ${ch.title}</span>
+      <span class="ch-status ${statusClass}">${statusLabel}</span>
+      ${status==='idle' ? `<button class="remove-btn" data-remove="${ch.id}" title="Hapus bab">✕</button>` : ''}
+    </li>`;
+  }).join('');
+
+  return `
+  <div class="card">
+    <h2>Peta Perjalanan Menuju Rumah</h2>
+    ${renderPathMap()}
+  </div>
+  ${renderMapPreview()}
+  <div class="card">
+    <h2>Daftar Bab Buku</h2>
+    <p style="font-size:14px;color:#8A8FA3;">Tentukan judul tiap bab dulu — ini peta bukumu. Bisa diubah atau disusun ulang kapan saja selama belum selesai ditulis.</p>
+    <ul class="chapter-list">${rows || '<li class="empty-note">Belum ada bab. Tambahkan di bawah.</li>'}</ul>
+    <div class="setup-row" style="margin-top:16px;">
+      <input type="text" id="newChapterTitle" placeholder="Judul bab baru, misal: Awal Mula">
+      <button class="action" id="addChapterBtn">+ Tambah Bab</button>
+    </div>
+  </div>`;
+}
+
+/* ---- Menulis Tab ---- */
+function viewMenulis(){
+  const available = state.chapters.filter(c => getChapterStatus(c.id) !== 'done');
+
+  if(available.length === 0){
+    return `<div class="card"><h2>Menulis Hari Ini</h2><p class="empty-note">Semua bab sudah selesai atau kamu belum menambahkan bab. Buka tab Setup Buku dulu.</p></div>`;
+  }
+
+  let current = state.currentChapterId;
+  if(!current || !available.find(c=>c.id===current)){
+    current = available[0].id;
+    state.currentChapterId = current;
+  }
+  if(!state.chapterData[current]){
+    state.chapterData[current] = { entries: [], wordsSoFar: 0, status: 'progress', bonusEarned:false };
+  }
+
+  const options = available.map(c=>{
+    const status = getChapterStatus(c.id);
+    const tag = status === 'progress' ? ' (sedang dikerjakan)' : ' (belum dimulai)';
+    return `<option value="${c.id}" ${c.id===current?'selected':''}>${c.title}${tag}</option>`;
+  }).join('');
+
+  const ch = state.chapters.find(c=>c.id===current);
+  const cd = state.chapterData[current];
+  const pct = Math.min(100, Math.round((cd.wordsSoFar / CHAPTER_MIN_WORDS)*100));
+  const draft = state.draftText[current] || '';
+
+  const todayTotal = (state.dailyWordLog && state.dailyWordLog[todayStr()]) || 0;
+
+  return `
+  <div class="card">
+    <h2>Menulis Hari Ini</h2>
+    <p style="font-size:13px;color:#8A8FA3;">Bebas pilih bab mana yang mau dikerjakan, dan bebas simpan berkali-kali — asal totalnya sampai ${DAILY_MIN_WORDS} kata hari ini, sudah aman tidak bolong.</p>
+    <div class="word-count" style="font-weight:600;">Total kata hari ini: ${todayTotal}/${DAILY_MIN_WORDS}</div>
+    <div class="setup-row">
+      <select id="chapterPick">${options}</select>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+    <div class="word-count">${cd.wordsSoFar} / ${CHAPTER_MIN_WORDS} kata bab ini</div>
+    <textarea id="writeArea" placeholder="Tulis lanjutan bab di sini...">${draft}</textarea>
+    <div class="word-count" id="liveCount">0 kata</div>
+    <button class="action" id="submitEntryBtn">Simpan Tulisan</button>
+    <div id="feedbackBox"></div>
+  </div>`;
+}
+
+/* ---- Rumah & Toko Tab ---- */
+function viewRumah(){
+  const owned = id => state.purchased[id] && state.purchased[id].owned;
+  const damaged = id => state.purchased[id] && state.purchased[id].damaged;
+
+  const houseSvg = renderHouseSvg(owned, damaged);
+  const anyDamaged = SHOP_ITEMS.some(i=>damaged(i.id));
+
+  const tierNames = {1:'Struktur', 2:'Fungsional', 3:'Estetika', 4:'Renovasi Mewah'};
+  const tiersHtml = [1,2,3,4].map(tier=>{
+    const unlocked = tierUnlocked(tier);
+    const items = SHOP_ITEMS.filter(i=>i.tier===tier);
+    const cards = items.map(item=>{
+      const p = state.purchased[item.id];
+      const qty = p ? (p.qty||0) : 0;
+      const isOwned = owned(item.id);
+      const isDamaged = damaged(item.id);
+      const price = currentPrice(item);
+      const repairCost = Math.round(price*REPAIR_DISCOUNT);
+      const atMax = item.stackable && qty >= item.maxQty;
+      let btn;
+      if(isDamaged){
+        btn = `<button class="action danger" data-repair="${item.id}" ${state.gold<repairCost?'disabled':''}>Perbaiki (${repairCost}g)</button>`;
+      } else if(atMax){
+        btn = `<button class="action" disabled>Maksimal</button>`;
+      } else if(isOwned && !item.stackable){
+        btn = `<button class="action" disabled>Dimiliki</button>`;
+      } else if(!unlocked){
+        btn = `<button class="action" disabled>Terkunci</button>`;
+      } else {
+        const label = item.stackable && qty>0 ? `Beli Lagi (${price}g)` : `Beli (${price}g)`;
+        btn = `<button class="action" data-buy="${item.id}" ${state.gold<price?'disabled':''}>${label}</button>`;
+      }
+      const qtyTag = item.stackable ? `<div style="font-size:11px;color:#8A8FA3;">dimiliki: ${qty}/${item.maxQty}</div>` : '';
+      return `<div class="item-card ${isOwned?'owned':''} ${isDamaged?'damaged':''}">
+        <div class="item-icon">${item.icon}</div>
+        <div class="item-name">${item.name}</div>
+        <div class="item-price">${item.stackable && !isDamaged ? price+' kata (naik)' : price+' kata'}</div>
+        ${qtyTag}
+        ${btn}
+      </div>`;
+    }).join('');
+    return `<div class="shop-tier-title">Tier ${tier} — ${tierNames[tier]} ${!unlocked?'<span class="locked-tag">selesaikan tier sebelumnya</span>':''}</div>
+    <div class="item-grid">${cards}</div>`;
+  }).join('');
+
+  const ornamentCards = ORNAMENT_ITEMS.map(item=>{
+    const isBought = state.ornamentPurchases && state.ornamentPurchases[item.id];
+    let btn;
+    if(isBought){
+      btn = `<button class="action" disabled>Dimiliki</button>`;
+    } else {
+      btn = `<button class="action" data-buy-ornament="${item.id}" ${state.ornaments<item.cost?'disabled':''}>Tukar (${item.cost}✦)</button>`;
+    }
+    return `<div class="item-card ${isBought?'owned':''}">
+      <div class="item-icon">${item.icon}</div>
+      <div class="item-name">${item.name}</div>
+      <div class="item-price">${item.cost} ornamen</div>
+      ${btn}
+    </div>`;
+  }).join('');
+
+  return `
+  <div class="card">
+    <h2>Rumahmu</h2>
+    <div class="house-stage">
+      ${anyDamaged ? '<div class="crack-note">⚠ ada bagian rusak</div>' : ''}
+      ${houseSvg}
+    </div>
+  </div>
+  <div class="card">
+    <h2>Toko Bangunan</h2>
+    <p style="font-size:14px;color:#8A8FA3;">Beli bertahap sesuai tier. Semua item di tier yang sama bebas urutan. Item tertentu bisa dibeli berkali-kali (harganya naik tiap beli).</p>
+    ${tiersHtml}
+  </div>
+  <div class="card">
+    <h2>Toko Ornamen Langka</h2>
+    <p style="font-size:14px;color:#8A8FA3;">Ditukar pakai Ornamen Langka — hadiah dari menyelesaikan bab dalam 1 hari. Bukan pakai gold.</p>
+    <div class="item-grid">${ornamentCards}</div>
+  </div>`;
+}
+
+function renderHouseSvg(owned, damaged){
+  const dmgFill = (id, color) => damaged(id) ? 'url(#crackPattern)' : color;
+  const qtyOf = (id) => (state.purchased[id] && state.purchased[id].qty) || 0;
+
+  const treeCount = qtyOf('taman');
+  const trees = Array.from({length: treeCount}).map((_,i)=>{
+    const cx = 30 + i*20;
+    return `<circle cx="${cx}" cy="248" r="11" fill="${dmgFill('taman','#46C08D')}"/>`;
+  }).join('');
+
+  const lampCount = qtyOf('lampu_taman');
+  const lamps = Array.from({length: lampCount}).map((_,i)=>{
+    const cx = 245 + (i%4)*15;
+    const cy = 250 - Math.floor(i/4)*14;
+    return `<circle cx="${cx}" cy="${cy}" r="3" fill="${dmgFill('lampu_taman','#F5A94B')}"/>`;
+  }).join('');
+
+  return `
+  <svg width="320" height="290" viewBox="0 0 320 290">
+    <defs>
+      <pattern id="crackPattern" width="10" height="10" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+        <rect width="10" height="10" fill="#c0503f"/>
+        <line x1="0" y1="0" x2="0" y2="10" stroke="#7a2e22" stroke-width="2"/>
+      </pattern>
+    </defs>
+
+    ${trees}
+    ${lamps}
+    ${owned('pagar') ? `<rect x="20" y="235" width="280" height="6" fill="${dmgFill('pagar','#8A8FA3')}"/>` : ''}
+    ${owned('kolam_kecil') || owned('kolam_renang') ? `<ellipse cx="285" cy="255" rx="24" ry="10" fill="${dmgFill(owned('kolam_renang')?'kolam_renang':'kolam_kecil','#6FB8FF')}"/>` : ''}
+
+    ${owned('fondasi') ? `<rect x="60" y="220" width="200" height="20" fill="${dmgFill('fondasi','#6B7AA8')}"/>` : ''}
+
+    ${owned('tiang') ? `<rect x="70" y="140" width="12" height="80" fill="${dmgFill('tiang','#5B7FFF')}"/><rect x="238" y="140" width="12" height="80" fill="${dmgFill('tiang','#5B7FFF')}"/>` : ''}
+    ${owned('tiang_tambahan') ? `<rect x="154" y="140" width="10" height="80" fill="${dmgFill('tiang_tambahan','#5B7FFF')}"/>` : ''}
+
+    ${owned('dinding') ? `<rect x="82" y="140" width="156" height="80" fill="${dmgFill('dinding','#EAF0FF')}"/>` : ''}
+    ${owned('dinding_lt2') || owned('lantai2_penuh') ? `<rect x="90" y="90" width="140" height="50" fill="${dmgFill(owned('lantai2_penuh')?'lantai2_penuh':'dinding_lt2','#FCE9F3')}"/>` : ''}
+
+    ${owned('wallpaper') && owned('dinding') ? `<rect x="82" y="140" width="156" height="80" fill="${dmgFill('wallpaper','#FFD3E6')}" opacity="0.55"/>` : ''}
+
+    ${owned('atap') ? `<polygon points="60,${owned('dinding_lt2')?90:140} 160,${owned('dinding_lt2')?30:80} 260,${owned('dinding_lt2')?90:140}" fill="${dmgFill('atap','#FF7EB3')}"/>` : ''}
+    ${owned('cerobong') ? `<rect x="205" y="${owned('dinding_lt2')?45:95}" width="14" height="30" fill="${dmgFill('cerobong','#6B7AA8')}"/>` : ''}
+    ${owned('rooftop') ? `<circle cx="140" cy="${owned('dinding_lt2')?45:95}" r="6" fill="${dmgFill('rooftop','#46C08D')}"/>` : ''}
+
+    ${owned('jendela') ? `<rect x="100" y="160" width="26" height="26" fill="${dmgFill('jendela','#CFE3FF')}" stroke="#5B7FFF" stroke-width="2"/><rect x="194" y="160" width="26" height="26" fill="${dmgFill('jendela','#CFE3FF')}" stroke="#5B7FFF" stroke-width="2"/>` : ''}
+    ${owned('jendela_lt2') ? `<rect x="145" y="105" width="22" height="22" fill="${dmgFill('jendela_lt2','#CFE3FF')}" stroke="#5B7FFF" stroke-width="2"/>` : ''}
+
+    ${owned('pintu') ? `<rect x="148" y="180" width="24" height="40" fill="${dmgFill('pintu','#3D5AE0')}"/>` : ''}
+    ${owned('pintu_belakang') ? `<rect x="215" y="190" width="18" height="30" fill="${dmgFill('pintu_belakang','#3D5AE0')}"/>` : ''}
+    ${owned('balkon') ? `<rect x="130" y="138" width="60" height="6" fill="${dmgFill('balkon','#5B7FFF')}"/>` : ''}
+    ${owned('garasi') ? `<rect x="30" y="190" width="35" height="30" fill="${dmgFill('garasi','#B8C4E8')}"/>` : ''}
+    ${owned('gazebo') ? `<polygon points="270,230 290,215 310,230" fill="${dmgFill('gazebo','#FF7EB3')}"/><rect x="278" y="230" width="24" height="10" fill="${dmgFill('gazebo','#5B7FFF')}"/>` : ''}
+
+    ${owned('lantai') ? `<rect x="82" y="216" width="156" height="4" fill="${dmgFill('lantai','#8A8FA3')}"/>` : ''}
+    ${owned('tangga') ? `<rect x="90" y="145" width="4" height="70" fill="${dmgFill('tangga','#8A8FA3')}"/>` : ''}
+
+    ${owned('dekorasi') ? `<circle cx="160" cy="105" r="4" fill="${dmgFill('dekorasi','#F5A94B')}"/>` : ''}
+    ${qtyOf('perabotan')>0 ? Array.from({length:qtyOf('perabotan')}).map((_,i)=>`<rect x="${188+i*10}" y="195" width="8" height="25" fill="${dmgFill('perabotan','#3D5AE0')}"/>`).join('') : ''}
+    ${owned('perpustakaan') ? `<rect x="95" y="150" width="16" height="60" fill="${dmgFill('perpustakaan','#3D5AE0')}"/>` : ''}
+    ${owned('studio_menulis') ? `<rect x="205" y="150" width="16" height="60" fill="${dmgFill('studio_menulis','#3D5AE0')}"/>` : ''}
+
+    ${!owned('fondasi') ? `<text x="160" y="200" text-anchor="middle" fill="#8A8FA3" font-family="JetBrains Mono" font-size="12">belum ada bangunan</text>` : ''}
+  </svg>`;
+}
+
+/* ---- UI state untuk lihat/edit entri (tidak disimpan permanen) ---- */
+let uiExpandedEntry = null; // format: "chapterId__idx"
+let uiEditingEntry = null;
+
+function entryKey(chapterId, idx){ return chapterId + '__' + idx; }
+
+/* ---- Progres Tab ---- */
+function viewProgres(){
+  const totalChapters = state.chapters.length;
+  const doneChapters = state.chapters.filter(c=>getChapterStatus(c.id)==='done').length;
+  const totalWordsWritten = Object.values(state.chapterData).reduce((sum,cd)=>{
+    return sum + cd.entries.reduce((s,e)=>s+e.words,0);
+  },0);
+  const bonusChapters = Object.values(state.chapterData).filter(cd=>cd.bonusEarned).length;
+
+  const logItems = [];
+  state.chapters.forEach(ch=>{
+    const cd = state.chapterData[ch.id];
+    if(!cd) return;
+    cd.entries.forEach((e, idx)=>{
+      const key = entryKey(ch.id, idx);
+      const isExpanded = uiExpandedEntry === key;
+      const isEditing = uiEditingEntry === key;
+
+      let detail = '';
+      if(isEditing){
+        detail = `<div class="entry-detail">
+          <textarea id="editArea_${key}">${e.text}</textarea>
+          <div class="entry-actions">
+            <button class="action" data-save-entry="${key}">Simpan Perubahan</button>
+            <button class="action danger" data-cancel-edit="${key}">Batal</button>
+          </div>
+        </div>`;
+      } else if(isExpanded){
+        detail = `<div class="entry-detail">${escapeHtml(e.text)}</div>
+        <div class="entry-actions">
+          <button class="entry-toggle" data-edit-entry="${key}">Edit Tulisan</button>
+        </div>`;
+      }
+
+      logItems.push(`<div class="entry-item">
+        <div class="entry-head">
+          <span class="ch-title">${e.date} — ${ch.title}</span>
+          <span class="ch-status ${( (state.dailyWordLog && state.dailyWordLog[e.date]) || 0) >= DAILY_MIN_WORDS ? 'status-done' : 'status-progress'}">${e.words} kata</span>
+          <button class="entry-toggle" data-toggle-entry="${key}">${isExpanded||isEditing ? 'Tutup' : 'Lihat'}</button>
+        </div>
+        ${detail}
+      </div>`);
+    });
+  });
+  logItems.reverse();
+
+  return `
+  <div class="card">
+    <h2>Ringkasan</h2>
+    <p class="mono" style="font-size:14px;">
+      Bab selesai: ${doneChapters}/${totalChapters}<br>
+      Total kata tertulis: ${totalWordsWritten}<br>
+      Bab selesai dalam 1 hari (bonus): ${bonusChapters}<br>
+      Ornamen langka terkumpul: ${state.ornaments}
+    </p>
+  </div>
+  <div class="card">
+    <h2>Riwayat Harian</h2>
+    <p style="font-size:13px;color:#8A8FA3;">Klik "Lihat" untuk baca tulisan lengkap hari itu, atau "Edit Tulisan" untuk membetulkan isinya. Mengedit tidak mengubah gold/reward yang sudah didapat.</p>
+    ${logItems.length ? logItems.join('') : '<p class="empty-note">Belum ada riwayat menulis.</p>'}
+  </div>`;
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+/* ---- Buku Utuh Tab ---- */
+function viewBuku(){
+  const chaptersWithText = state.chapters.filter(ch => {
+    const cd = state.chapterData[ch.id];
+    return cd && cd.entries.length > 0;
+  });
+
+  if(chaptersWithText.length === 0){
+    return `<div class="card"><h2>Buku Utuh</h2><p class="empty-note">Belum ada tulisan. Mulai menulis dulu di tab Menulis.</p></div>`;
+  }
+
+  const chaptersHtml = chaptersWithText.map(ch=>{
+    const cd = state.chapterData[ch.id];
+    const fullText = cd.entries.map(e=>e.text.trim()).filter(Boolean).join('\n\n');
+    return `<div class="book-chapter">
+      <h2>${ch.title}</h2>
+      <div class="book-text">${escapeHtml(fullText)}</div>
+    </div>`;
+  }).join('');
+
+  return `
+  <div class="card">
+    <h2>Buku Utuh — Baca Semua Tulisanmu</h2>
+    <button class="action" id="copyBookBtn">Salin Semua ke Clipboard</button>
+  </div>
+  <div class="card" id="bookContent">
+    ${chaptersHtml}
+  </div>`;
+}
+
+/* ============ EVENT HANDLERS ============ */
+function attachHandlers(){
+  const addBtn = document.getElementById('addChapterBtn');
+  if(addBtn){
+    addBtn.onclick = () => {
+      const input = document.getElementById('newChapterTitle');
+      const title = input.value.trim();
+      if(!title) return;
+      state.chapters.push({ id: 'ch_'+Date.now(), title });
+      input.value = '';
+      saveState(); render();
+    };
+  }
+  document.querySelectorAll('[data-remove]').forEach(btn=>{
+    btn.onclick = () => {
+      const id = btn.dataset.remove;
+      state.chapters = state.chapters.filter(c=>c.id!==id);
+      delete state.chapterData[id];
+      saveState(); render();
+    };
+  });
+
+  const chapterPick = document.getElementById('chapterPick');
+  if(chapterPick){
+    chapterPick.onchange = () => {
+      startChapter(chapterPick.value);
+    };
+  }
+
+  const writeArea = document.getElementById('writeArea');
+  if(writeArea){
+    const liveCount = document.getElementById('liveCount');
+    writeArea.oninput = () => {
+      const w = countWords(writeArea.value);
+      liveCount.textContent = w + ' kata';
+      state.draftText[state.currentChapterId] = writeArea.value;
+    };
+    writeArea.oninput();
+  }
+
+  const submitBtn = document.getElementById('submitEntryBtn');
+  if(submitBtn){
+    submitBtn.onclick = () => {
+      const text = document.getElementById('writeArea').value;
+      const chapterId = state.currentChapterId;
+      const feedback = submitEntry(chapterId, text);
+      render();
+      // munculkan feedback lagi setelah render ulang (karena tab bisa berubah tampilan)
+      const box = document.getElementById('feedbackBox');
+      if(box){
+        box.innerHTML = `<div class="feedback ${feedback.ok?'good':'bad'}">${feedback.msg}</div>`;
+      } else {
+        // jika bab sudah selesai, tampilkan alert sederhana via tab menulis
+        const el = document.getElementById('content');
+        el.insertAdjacentHTML('afterbegin', `<div class="card"><div class="feedback ${feedback.ok?'good':'bad'}">${feedback.msg}</div></div>`);
+      }
+    };
+  }
+
+  document.querySelectorAll('[data-buy]').forEach(btn=>{
+    btn.onclick = () => buyItem(btn.dataset.buy);
+  });
+  document.querySelectorAll('[data-repair]').forEach(btn=>{
+    btn.onclick = () => repairItem(btn.dataset.repair);
+  });
+  document.querySelectorAll('[data-buy-ornament]').forEach(btn=>{
+    btn.onclick = () => buyOrnamentItem(btn.dataset.buyOrnament);
+  });
+
+  document.querySelectorAll('[data-toggle-entry]').forEach(btn=>{
+    btn.onclick = () => {
+      const key = btn.dataset.toggleEntry;
+      uiExpandedEntry = (uiExpandedEntry === key) ? null : key;
+      uiEditingEntry = null;
+      render();
+    };
+  });
+  document.querySelectorAll('[data-edit-entry]').forEach(btn=>{
+    btn.onclick = () => {
+      uiEditingEntry = btn.dataset.editEntry;
+      render();
+    };
+  });
+  document.querySelectorAll('[data-cancel-edit]').forEach(btn=>{
+    btn.onclick = () => {
+      uiEditingEntry = null;
+      render();
+    };
+  });
+  document.querySelectorAll('[data-save-entry]').forEach(btn=>{
+    btn.onclick = () => {
+      const key = btn.dataset.saveEntry;
+      const [chapterId, idxStr] = key.split('__');
+      const idx = parseInt(idxStr, 10);
+      const textarea = document.getElementById('editArea_' + key);
+      const newText = textarea.value;
+      const cd = state.chapterData[chapterId];
+      cd.entries[idx].text = newText;
+      cd.entries[idx].words = countWords(newText); // hanya untuk tampilan, tidak mengubah gold
+      uiEditingEntry = null;
+      uiExpandedEntry = key;
+      saveState();
+      render();
+    };
+  });
+
+  const copyBtn = document.getElementById('copyBookBtn');
+  if(copyBtn){
+    copyBtn.onclick = () => {
+      const bookEl = document.getElementById('bookContent');
+      const text = bookEl.innerText;
+      navigator.clipboard.writeText(text).then(()=>{
+        copyBtn.textContent = 'Tersalin!';
+        setTimeout(()=>{ copyBtn.textContent = 'Salin Semua ke Clipboard'; }, 1800);
+      }).catch(()=>{
+        alert('Gagal menyalin otomatis. Coba blok teks secara manual.');
+      });
+    };
+  }
+
+  document.querySelectorAll('[data-map-node]').forEach(node=>{
+    node.onclick = () => handleMapNodeClick(node.dataset.mapNode);
+  });
+  const gotoBukuBtn = document.querySelector('[data-goto-buku]');
+  if(gotoBukuBtn){
+    gotoBukuBtn.onclick = () => {
+      state.activeTab = 'buku';
+      uiSelectedMapChapter = null;
+      render();
+    };
+  }
+}
+
+document.getElementById('tabs').addEventListener('click', (e)=>{
+  if(e.target.tagName === 'BUTTON'){
+    state.activeTab = e.target.dataset.tab;
+    render();
+  }
+});
+
+loadState();
+</script>
+</body>
+</html>
